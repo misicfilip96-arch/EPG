@@ -1,0 +1,9 @@
+RS1: 721 channels, 83742 programmes, 721 unique channel IDs kept
+SPORTKLUB1: 16 channels, 994 programmes, 16 unique channel IDs kept
+BA1: 254 channels, 28360 programmes, 254 unique channel IDs kept
+HR1: 213 channels, 25721 programmes, 213 unique channel IDs kept
+
+Generated UTC: 2026-12-12T18:32:18.880141+00:00
+Unique channel IDs: 1204
+Programmes kept: 138817
+Duplicate-ID priority: RS1 > SPORTKLUB1 > BA1 > HR1
