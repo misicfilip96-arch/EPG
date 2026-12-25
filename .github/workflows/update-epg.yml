@@ -22,8 +22,6 @@ jobs:
           python-version: "3.12"
 
       - name: Build merged EPG
-        env:
-          TREX_EPG_URL: ${{ secrets.TREX_EPG_URL }}
         run: python merge_epg.py
 
       - name: Publish one-file EPG branch
