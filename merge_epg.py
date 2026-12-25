@@ -7,6 +7,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -16,6 +17,7 @@ SOURCES = [
     ("BA1", "https://epgshare01.online/epgshare01/epg_ripper_BA1.xml.gz"),
     ("HR1", "https://epgshare01.online/epgshare01/epg_ripper_HR1.xml.gz"),
 ]
+EXTRA = ["UK1", "DE1", "AT1", "IT1", "ES1", "FR1", "NL1", "BE2", "GR1", "TR1", "TR3", "PT1", "SE1", "NO1", "DK1", "FI1", "AR1", "BR1", "BR2", "CL1", "MX1", "CO1"]
 OUT = Path("epg.xml.gz")
 STATUS = Path("status.txt")
 MAP = Path(__file__).with_name("channel_map.json")
@@ -112,6 +114,67 @@ def supplement(channels, programmes, targets, root, url):
         count += len(items)
     return added, count
 
+def name_key(value):
+    value = re.sub(r"\s*\((?:UK|GB|DE|AT|IT|ES|FR|NL|BE|GR|TR|PT|SE|NO|DK|FI|AR|BR|CL|MX|CO|RS|HR|BIH|BA|SLO|SI|ME|MK)\)\s*$", "", value or "", flags=re.I)
+    value = re.sub(r"\s+(?:SLO|BIH|SRB|CG|MK)$", "", value, flags=re.I)
+    value = re.sub(r"[\s._-]+(?:HD|FHD|UHD|4K|SD)$", "", value, flags=re.I)
+    return normalize(value)
+
+def channel_country(cid):
+    m = re.search(r"\.([a-z]{2})$", cid, re.I)
+    return m.group(1).lower() if m else ""
+
+def public_matches(channels, programmes, targets, public_index):
+    # All public candidates are considered together; ambiguous names are skipped.
+    # Full IDs and known provider aliases are preferred to exact-name matches.
+    norm_ids = defaultdict(set)
+    by_name = defaultdict(set)
+    for cid,(ch,items) in public_index.items():
+        norm_ids[normalize(cid)].add(cid)
+        c = channel_country(cid)
+        if c:
+            short = cid[:-3]
+            for name in [short] + [d.text for d in ch.findall("display-name")]:
+                if name_key(name): by_name[(c,name_key(name))].add(cid)
+    count = 0
+    for target,info in targets.items():
+        if programmes.get(target): continue
+        exact = None
+        for candidate in [target]+info.get("ids",[]):
+            if candidate in public_index:
+                exact = candidate
+                break
+            hits = norm_ids.get(normalize(candidate),set())
+            if len(hits)==1:
+                exact=next(iter(hits))
+                break
+        if not exact:
+            hits = {cid for c in info.get("countries",[]) for n in info.get("names",[])
+                    for cid in by_name.get((c,name_key(n)),set())}
+            if len(hits)==1: exact=next(iter(hits))
+        if not exact: continue
+        ch,items=public_index[exact]
+        mapped = []
+        for p in items:
+            item = safe_programme(p,target,lambda value:value or "")
+            if item is not None: mapped.append(item)
+        if not mapped: continue
+        if target not in channels:
+            result=ET.Element("channel",{"id":target})
+            ET.SubElement(result,"display-name").text=(info.get("names") or [target])[0]
+            channels[target]=result
+        programmes[target]=list(dedupe(mapped))
+        count+=1
+    return count
+
+def fetch_extra(name):
+    url=f"https://epgshare01.online/epgshare01/epg_ripper_{name}.xml.gz"
+    try:
+        ch,pr=index(load_xml(url))
+        return name,ch,pr,None
+    except Exception as exc:
+        return name,{}, {},type(exc).__name__
+
 def main():
     targets = json.loads(MAP.read_text(encoding="utf-8"))
     channels = {}
@@ -135,6 +198,7 @@ def main():
         status.append(f"{name}: {len(src_channels)} channels; {kept} with programmes kept")
     if not programmes:
         raise RuntimeError("No public sources returned programmes; previous EPG retained")
+    public_snapshot = {cid:(channels[cid],items) for cid,items in programmes.items() if cid in channels}
     url = os.environ.get("TREX_EPG_URL", "").strip()
     if url:
         try:
@@ -145,6 +209,19 @@ def main():
             status.append(f"TREX unavailable ({type(exc).__name__}); public sources retained")
     else:
         status.append("TREX disabled: secret missing")
+    # Extra public guides only add requested IDs: never publish thousands of
+    # unrelated channels or overwrite the existing sources/previous TREX match.
+    public_index = public_snapshot
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for name,ch,pr,error in pool.map(fetch_extra,EXTRA):
+            if error:
+                status.append(f"{name}: unavailable ({error})")
+                continue
+            for cid,items in pr.items():
+                if cid not in public_index: public_index[cid]=(ch[cid],items)
+            status.append(f"{name}: {len(pr)} channels with programmes available")
+    extra_count=public_matches(channels,programmes,targets,public_index)
+    status.append(f"Extra public guides: {extra_count} additional playlist IDs")
     tv = ET.Element("tv", {"generator-info-name": "EPG merger"})
     tv.extend(channels.values())
     for items in programmes.values():
@@ -154,8 +231,10 @@ def main():
     status += [f"Generated UTC: {datetime.now(timezone.utc).isoformat()}",
                f"Unique channel IDs: {len(channels)}",
                f"Programmes: {sum(map(len, programmes.values()))}",
-               f"Playlist IDs with programmes: {len(set(programmes) & set(targets))}/{len(targets)}",
-               "Priority: RS1 > SPORTKLUB1 > BA1 > HR1 > TREX"]
+               f"Original playlist IDs with programmes: {sum(bool(programmes.get(t)) for t,d in targets.items() if not d.get('new'))}/{sum(not d.get('new') for d in targets.values())}",
+               f"New IDs matched: {sum(bool(programmes.get(t)) for t,d in targets.items() if d.get('new'))}",
+               "Priority: RS1 > SPORTKLUB1 > BA1 > HR1 > TREX > extra public guides",
+               "MATCHED_NEW_IDS=" + ",".join(sorted(t for t,d in targets.items() if d.get("new") and programmes.get(t)))]
     STATUS.write_text("\n".join(status) + "\n", encoding="utf-8")
     print("\n".join(status))
 
