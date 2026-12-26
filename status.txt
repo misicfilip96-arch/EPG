@@ -1,0 +1,35 @@
+RS1: 721 channels; 697 with programmes kept
+SPORTKLUB1: 16 channels; 16 with programmes kept
+BA1: 254 channels; 229 with programmes kept
+HR1: 213 channels; 171 with programmes kept
+TREX disabled: secret missing
+UK1: 383 channels with programmes available
+DE1: 249 channels with programmes available
+AT1: 135 channels with programmes available
+IT1: 145 channels with programmes available
+ES1: 240 channels with programmes available
+FR1: 408 channels with programmes available
+NL1: 157 channels with programmes available
+BE2: 581 channels with programmes available
+GR1: 302 channels with programmes available
+TR1: 140 channels with programmes available
+TR3: 280 channels with programmes available
+PT1: 168 channels with programmes available
+SE1: 123 channels with programmes available
+NO1: 123 channels with programmes available
+DK1: 147 channels with programmes available
+FI1: 97 channels with programmes available
+AR1: 77 channels with programmes available
+BR1: 251 channels with programmes available
+BR2: 92 channels with programmes available
+CL1: 85 channels with programmes available
+MX1: 162 channels with programmes available
+CO1: 85 channels with programmes available
+Extra public guides: 234 additional playlist IDs
+Generated UTC: 2026-12-26T10:18:06.018020+00:00
+Unique channel IDs: 1438
+Programmes: 144848
+Original playlist IDs with programmes: 359/516
+New IDs matched: 72
+Priority: RS1 > SPORTKLUB1 > BA1 > HR1 > TREX > extra public guides
+MATCHED_NEW_IDS=ott.00b70e3673836988,ott.0253d3a36b5f1122,ott.02e3ba5e8dd0f56d,ott.037e91e3692e7630,ott.09342e0c25b7c3a3,ott.0b0775b0cf79d3f0,ott.11ac647293aeaef1,ott.15b69f4bd404ca5a,ott.16063bb744b98261,ott.1b544bdf9a653a09,ott.1daf7e16c047759d,ott.1e10f7a63b9eb4b5,ott.213bdaf459a1939d,ott.266e037da64519ca,ott.29b4d1c1be3a5577,ott.31c99183f6ece574,ott.3454394f9121c3c6,ott.3481fff4c3643f36,ott.35799aa204443eff,ott.3da42ccfb3f5ff44,ott.3fba0be3ed32bb9f,ott.4093a8cd9723b70d,ott.4987d5d3592d581b,ott.4a6156903bd99315,ott.54e8840b020aa5b0,ott.58bc52f8f57fe4b9,ott.5bd9a819b8a327b9,ott.60c1c813a9f29534,ott.674f43104d27cef6,ott.69bda0e22a08a573,ott.70aecb4413f463ed,ott.765d1562bc49c134,ott.78e6d479a2b74bac,ott.83c6b9eb611b5074,ott.868205f8b6d68c30,ott.86e88ca39a4a5043,ott.8845908f9a18f261,ott.90d4dc62b7789708,ott.91771fdb485560f7,ott.92284615c8450f3b,ott.965f36b260a518b6,ott.a21f5e33700d6407,ott.a282a6b4db0a0521,ott.a3897ef63611c64c,ott.a3dae37d0d100840,ott.aae2b5669306302c,ott.b602ff04f5fdf0b8,ott.b69c8d70fe9ebdff,ott.b9a9250b2043c0f2,ott.c1c7abd6eb7cabee,ott.c2cf1a408d2dc3d7,ott.c80b140584e89cde,ott.caf49215747471da,ott.cb645649462a880f,ott.cba72c58ec85d48e,ott.cc3fbbe30e48f373,ott.d33a7cde2fa51413,ott.d61286444cf864d4,ott.d90561dde7a0654a,ott.dbb98daf2ec19393,ott.dc9f4c006b5f505f,ott.dd2903059f6c3b87,ott.e70014ede90180c0,ott.ea89cf50bc4106ed,ott.edc0da639d732783,ott.f1b7a580c93e009e,ott.f6e23b77d934ecdc,ott.f845f7e6cfbe46f0,ott.f9c13701567cdf8b,ott.fa62fe6ab4dad64a,ott.fb0fdfa519a2653f,ott.ff727e34efc2498e
